@@ -2,10 +2,15 @@ import patients from ".././data/patients.ts";
 import type { Patient, NoSsnPatient, NewPatient } from "../types.ts";
 import { v1 as uuid } from "uuid";
 
-//const patients: Patient[] = patientData;
-
 const getPatients = (): Patient[] => {
-  return patients;
+  return patients.map(({ id, name, dateOfBirth, ssn, gender, occupation }) => ({
+    id,
+    name,
+    dateOfBirth,
+    ssn,
+    gender: gender as "male" | "female" | "other",
+    occupation,
+  }));
 };
 
 const getNoSsnPatients = (): NoSsnPatient[] => {
@@ -13,7 +18,7 @@ const getNoSsnPatients = (): NoSsnPatient[] => {
     id,
     name,
     dateOfBirth,
-    gender,
+    gender: gender as "male" | "female" | "other",
     occupation,
   }));
 };
