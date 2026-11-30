@@ -4,6 +4,14 @@ export interface Diagnosis {
   latin?: string;
 }
 
+export const Gender = {
+  male: "male",
+  female: "female",
+  other: "other",
+} as const;
+
+export type Gender = (typeof Gender)[keyof typeof Gender];
+
 export interface Patient {
   id: string;
   name: string;
