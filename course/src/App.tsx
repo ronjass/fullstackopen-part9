@@ -21,18 +21,10 @@ const Header = (props: Header) => {
   );
 };
 
-const Content = (props: Content) => {
+const Content = ({ courseParts }: ContentProps) => {
   return (
     <div>
-      <p>
-        {props.parts[0].name} {props.parts[0].exerciseCount}
-      </p>
-      <p>
-        {props.parts[1].name} {props.parts[1].exerciseCount}
-      </p>
-      <p>
-        {props.parts[2].name} {props.parts[2].exerciseCount}
-      </p>
+      <Part courseParts={courseParts} />
     </div>
   );
 };
@@ -40,25 +32,141 @@ const Content = (props: Content) => {
 const Total = (props: Total) => {
   return (
     <div>
-      <p>Number of exercises {props.total}</p>
+      <h4>Number of exercises {props.total}</h4>
+    </div>
+  );
+};
+
+interface CoursePartBase {
+  name: string;
+  exerciseCount: number;
+}
+
+interface CoursePartDescription extends CoursePartBase {
+  description: string;
+}
+
+interface CoursePartBasic extends CoursePartDescription {
+  kind: "basic";
+}
+
+interface CoursePartGroup extends CoursePartBase {
+  groupProjectCount: number;
+  kind: "group";
+}
+
+interface CoursePartBackground extends CoursePartDescription {
+  backgroundMaterial: string;
+  kind: "background";
+}
+
+interface CoursePartRequirements extends CoursePartDescription {
+  requirements: string[];
+  kind: "special";
+}
+
+type CoursePart =
+  | CoursePartBasic
+  | CoursePartGroup
+  | CoursePartBackground
+  | CoursePartRequirements;
+
+interface ContentProps {
+  courseParts: CoursePart[];
+}
+
+const Part = ({ courseParts }: ContentProps) => {
+  return (
+    <div>
+      {courseParts.map((part) => {
+        switch (part.kind) {
+          case "basic":
+            return (
+              <div key={part.name}>
+                <h4>
+                  {part.name} {part.exerciseCount}
+                </h4>
+                <i>{part.description}</i>
+              </div>
+            );
+          case "group":
+            return (
+              <div key={part.name}>
+                <h4>
+                  {part.name} {part.exerciseCount}
+                </h4>
+                <p>Group projects: {part.groupProjectCount}</p>
+              </div>
+            );
+          case "background":
+            return (
+              <div key={part.name}>
+                <h4>
+                  {part.name} {part.exerciseCount}
+                </h4>
+                <i>{part.description}</i>
+                <p>Background material: {part.backgroundMaterial}</p>
+              </div>
+            );
+          case "special":
+            return (
+              <div key={part.name}>
+                <h4>
+                  {part.name} {part.exerciseCount}
+                </h4>
+                <i>{part.description}</i>
+                <p>Requirements: {part.requirements.join(", ")}</p>
+              </div>
+            );
+          default:
+            return null;
+        }
+      })}
     </div>
   );
 };
 
 const App = () => {
   const courseName = "Half Stack application development";
-  const courseParts = [
+  const courseParts: CoursePart[] = [
     {
       name: "Fundamentals",
       exerciseCount: 10,
+      description: "This is an awesome course part",
+      kind: "basic",
     },
     {
       name: "Using props to pass data",
       exerciseCount: 7,
+      groupProjectCount: 3,
+      kind: "group",
+    },
+    {
+      name: "Basics of type Narrowing",
+      exerciseCount: 7,
+      description: "How to go from unknown to string",
+      kind: "basic",
     },
     {
       name: "Deeper type usage",
       exerciseCount: 14,
+      description: "Confusing description",
+      backgroundMaterial:
+        "https://type-level-typescript.com/template-literal-types",
+      kind: "background",
+    },
+    {
+      name: "TypeScript in frontend",
+      exerciseCount: 10,
+      description: "a hard part",
+      kind: "basic",
+    },
+    {
+      name: "Backend development",
+      exerciseCount: 21,
+      description: "Typing the backend",
+      requirements: ["nodejs", "jest"],
+      kind: "special",
     },
   ];
 
@@ -70,7 +178,7 @@ const App = () => {
   return (
     <div>
       <Header course={courseName} />
-      <Content parts={courseParts} />
+      <Content courseParts={courseParts} />
       <Total total={totalExercises} />
     </div>
   );
