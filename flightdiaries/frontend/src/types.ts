@@ -19,9 +19,10 @@ export type Visibility = (typeof Visibility)[keyof typeof Visibility];
 
 export interface DiaryEntry {
   id: number;
-  weather: Weather;
-  visibility: Visibility;
+  weather: string;
+  visibility: string;
   date: string;
+  comment?: string;
 }
 
 export type NewDiaryEntry = Omit<DiaryEntry, "id">;
