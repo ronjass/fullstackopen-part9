@@ -26,3 +26,11 @@ export interface DiaryEntry {
 }
 
 export type NewDiaryEntry = Omit<DiaryEntry, "id">;
+
+export interface ValidationError {
+  error: {
+    code: string;
+    path: string[];
+    message: string;
+  }[];
+}

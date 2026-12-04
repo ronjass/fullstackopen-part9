@@ -8,6 +8,7 @@ const App = () => {
   const [weather, setWeather] = useState("");
   const [visibility, setVisibility] = useState("");
   const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     diaryService.getAll().then((diaryEntries) => {
@@ -15,7 +16,7 @@ const App = () => {
     });
   }, []);
 
-  const addNewDiaryEntry = (event: React.SyntheticEvent) => {
+  const addNewDiaryEntry = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     const newDiary: NewDiaryEntry = {
       date,
@@ -23,15 +24,27 @@ const App = () => {
       visibility,
       comment,
     };
-    diaryService.create(newDiary).then((returnedDiaryEntry) => {
+    try {
+      const returnedDiaryEntry = await diaryService.create(newDiary);
       setDiaries(diaries.concat(returnedDiaryEntry));
-    });
-    setDate("");
+      setDate("");
+      setWeather("");
+      setVisibility("");
+      setComment("");
+      setError("");
+    } catch (error) {
+      if (error instanceof Error) {
+        setError("Error: " + error.message);
+      } else {
+        setError("Something went wrong. Try again later.");
+      }
+    }
   };
 
   return (
     <div>
       <h2>Dear Diary...</h2>
+      {error && <div style={{ color: "red " }}>{error}</div>}
       <h3>Add new entry:</h3>
       <form onSubmit={addNewDiaryEntry}>
         Date:{" "}
